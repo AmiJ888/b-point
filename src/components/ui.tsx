@@ -1,5 +1,5 @@
 /* Базовые UI-компоненты: шапка экрана, прогресс, сегменты, шторка, логотип. */
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Icon } from './Icon'
@@ -49,21 +49,47 @@ export function Segmented<V extends string>({ value, options, onChange }: {
   )
 }
 
-/** Нижняя шторка (модальное окно в стиле iOS). */
+/**
+ * Нижняя шторка (модальное окно в стиле iOS).
+ * Закрыть можно: кнопкой ✕, тапом по тёмному фону сверху или свайпом вниз за шапку.
+ */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: ReactNode }) {
+  const { t } = useTranslation()
+  const [dy, setDy] = useState(0)
+  const startY = useRef<number | null>(null)
+
   // Пока шторка открыта — фон не прокручивается.
   useEffect(() => {
     if (!open) return
+    setDy(0)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = prev }
   }, [open])
   if (!open) return null
+
+  // Свайп вниз за шапку: тянется за пальцем, больше 90px — закрываем.
+  const onTouchStart = (e: React.TouchEvent) => { startY.current = e.touches[0].clientY }
+  const onTouchMove = (e: React.TouchEvent) => {
+    if (startY.current !== null) setDy(Math.max(0, e.touches[0].clientY - startY.current))
+  }
+  const onTouchEnd = () => {
+    if (dy > 90) onClose()
+    else setDy(0)
+    startY.current = null
+  }
+
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-        <div className="sheet-handle" />
-        {title && <div className="sheet-title">{title}</div>}
+      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true"
+        style={dy ? { transform: `translateY(${dy}px)`, transition: 'none' } : undefined}>
+        <div className="sheet-head" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+          <div className="sheet-handle" />
+          <div className="sheet-title-row">
+            <div className="sheet-title">{title ?? ''}</div>
+            <button className="sheet-close" onClick={onClose} aria-label={t('common.close')}><Icon name="close" size={18} stroke={2.4} /></button>
+          </div>
+        </div>
         {children}
       </div>
     </div>
