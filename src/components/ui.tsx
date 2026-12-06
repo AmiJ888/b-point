@@ -102,9 +102,3 @@ export function Logo({ size = 64 }: { size?: number }) {
       style={{ borderRadius: size * 0.24, display: 'block', boxShadow: '0 0 0 1px var(--border)' }} />
   )
 }
-
-/** Заглушка для разделов будущих этапов. */
-export function ComingSoon() {
-  const { t } = useTranslation()
-  return <div className="card empty">{t('common.comingSoon')}</div>
-}

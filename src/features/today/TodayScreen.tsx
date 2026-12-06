@@ -22,6 +22,7 @@ import { TaskList } from '../tasks/TaskList'
 import { TaskSheet } from '../tasks/TaskSheet'
 import { VisionWidget } from '../vision/VisionWidget'
 import { NowNext } from './NowNext'
+import { TodayPrompts } from './Prompts'
 import { todaysNoteId } from '../journal/notes'
 
 export function TodayScreen() {
@@ -109,6 +110,7 @@ export function TodayScreen() {
         })}
       </div>
 
+      <TodayPrompts />
       <NowNext />
 
       {/* Быстрые кнопки */}

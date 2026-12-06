@@ -6,15 +6,18 @@
    ========================================================== */
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import { db, kvGet, kvSet } from '../../db/db'
 import { addDaysISO, fromISO, todayISO } from '../../lib/dates'
 import { WeightSheet } from './WeightSheet'
+import { reviewWeek } from '../reflection/WeeklyReview'
 
 type Mode = 'sunday' | 'monday' | null
 
 export function WeighInPrompt() {
   const { t } = useTranslation()
   const [mode, setMode] = useState<Mode>(null)
+  const nav = useNavigate()
 
   useEffect(() => {
     async function check() {
@@ -47,7 +50,12 @@ export function WeighInPrompt() {
       open={mode !== null}
       title={mode === 'sunday' ? t('sport.weighTitle') : t('sport.mondayTitle')}
       text={mode === 'sunday' ? t('sport.weighText') : t('sport.mondayText')}
-      onClose={() => setMode(null)}
+      onClose={async () => {
+        // Взвешивание запускает воскресный обзор недели.
+        const wasSunday = mode === 'sunday'
+        setMode(null)
+        if (wasSunday && !(await db.weeklyReviews.get(reviewWeek()))) nav('/review')
+      }}
       onLater={later}
       laterLabel={mode === 'monday' ? t('sport.dismiss') : undefined}
     />

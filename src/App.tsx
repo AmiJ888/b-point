@@ -1,6 +1,7 @@
 /* Корень приложения: маршруты и таб-бар.
    HashRouter (#/today) — чтобы всё работало на GitHub Pages и офлайн без настройки сервера. */
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AppProvider, useSettings } from './lib/store'
 import { Onboarding } from './features/onboarding/Onboarding'
 import { TabBar } from './components/TabBar'
@@ -8,7 +9,7 @@ import { TodayScreen } from './features/today/TodayScreen'
 import { TrackScreen } from './features/track/TrackScreen'
 import { CalendarScreen } from './features/calendar/CalendarScreen'
 import { GoalsScreen } from './features/goals/GoalsScreen'
-import { MoreScreen, PlaceholderScreen } from './features/more/MoreScreen'
+import { MoreScreen } from './features/more/MoreScreen'
 import { JournalScreen } from './features/journal/JournalScreen'
 import { NoteEditor } from './features/journal/NoteEditor'
 import { WeighInPrompt } from './features/sport/WeighInPrompt'
@@ -17,6 +18,12 @@ import { FocusPill } from './features/exams/FocusPill'
 import { DayScreen } from './features/calendar/DayScreen'
 import { ProjectDetail } from './features/projects/ProjectDetail'
 import { SphereDetail } from './features/goals/SphereDetail'
+import { ReflectionScreen } from './features/reflection/ReflectionScreen'
+import { WeeklyReview } from './features/reflection/WeeklyReview'
+import { AchievementsScreen } from './features/achievements/AchievementsScreen'
+import { AchievementWatcher } from './features/achievements/AchievementWatcher'
+import { StatsScreen } from './features/stats/StatsScreen'
+import { FinaleScreen } from './features/finale/FinaleScreen'
 import { SettingsScreen } from './features/settings/SettingsScreen'
 
 export default function App() {
@@ -33,6 +40,7 @@ function Main() {
   if (!s.onboarded) return <Onboarding />
   return (
       <HashRouter>
+        <ScrollToTop />
         <Routes>
           <Route path="/" element={<Navigate to="/today" replace />} />
           <Route path="/today" element={<TodayScreen />} />
@@ -49,15 +57,24 @@ function Main() {
           <Route path="/journal" element={<JournalScreen />} />
           <Route path="/journal/:id" element={<NoteEditor />} />
           <Route path="/more/settings" element={<SettingsScreen />} />
-          <Route path="/more/reflection" element={<PlaceholderScreen titleKey="more.reflection" />} />
-          <Route path="/more/stats" element={<PlaceholderScreen titleKey="more.stats" />} />
-          <Route path="/more/achievements" element={<PlaceholderScreen titleKey="more.achievements" />} />
-          <Route path="/finale" element={<PlaceholderScreen titleKey="more.finale" />} />
+          <Route path="/more/reflection" element={<ReflectionScreen />} />
+          <Route path="/review" element={<WeeklyReview />} />
+          <Route path="/more/stats" element={<StatsScreen />} />
+          <Route path="/more/achievements" element={<AchievementsScreen />} />
+          <Route path="/finale" element={<FinaleScreen />} />
           <Route path="*" element={<Navigate to="/today" replace />} />
         </Routes>
         <TabBar />
         <WeighInPrompt />
         <FocusPill />
+        <AchievementWatcher />
       </HashRouter>
   )
+}
+
+/** При переходе на другой экран — прокрутка наверх (как в нативных приложениях). */
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  return null
 }

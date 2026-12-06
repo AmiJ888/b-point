@@ -1,7 +1,7 @@
 /* «Ещё» — Рефлексия, Статистика, Достижения, Настройки, Фиксация версии. */
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Header, ComingSoon } from '../../components/ui'
+import { Header } from '../../components/ui'
 import { Icon } from '../../components/Icon'
 import { useSettings } from '../../lib/store'
 import { isFinaleOpen } from '../../lib/challenge'
@@ -40,17 +40,6 @@ export function MoreScreen() {
         </span>
         <Icon name="chevron" size={18} className="chev" />
       </Link>
-    </div>
-  )
-}
-
-/** Заглушки разделов «Ещё» до соответствующих этапов. */
-export function PlaceholderScreen({ titleKey }: { titleKey: 'more.reflection' | 'more.stats' | 'more.achievements' | 'more.finale' }) {
-  const { t } = useTranslation()
-  return (
-    <div className="screen">
-      <Header title={t(titleKey)} back />
-      <ComingSoon />
     </div>
   )
 }

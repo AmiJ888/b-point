@@ -413,3 +413,37 @@ input[type='range']:focus { box-shadow: none; }
 .vb-card.dragging { transform: scale(1.06); z-index: 5; border-color: var(--pink); box-shadow: var(--glow); }
 
 .version-card { background: linear-gradient(135deg, rgba(255,45,120,0.12), rgba(61,169,252,0.08)); border-color: rgba(255,45,120,0.35); }
+
+/* Сводка недели */
+.sum-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+.sum-grid b { display: block; font-size: 18px; font-weight: 800; }
+.sum-grid span { font-size: 11px; color: var(--muted); }
+
+/* ---------- Достижения ---------- */
+.badge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.badge-cell { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 6px 12px; text-align: center; }
+.badge-cell.on { border-color: rgba(255,45,120,0.4); }
+.badge-cell .name { font-size: 12.5px; font-weight: 700; margin-top: 8px; line-height: 1.25; }
+.badge-cell .desc { font-size: 10.5px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+.badge {
+  width: 58px; height: 58px; margin: 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 28px; background: var(--card-2); border: 2px solid var(--border); filter: grayscale(1); opacity: 0.5;
+}
+.badge.on { filter: none; opacity: 1; border-color: var(--pink); box-shadow: var(--glow), inset 0 0 12px rgba(255,45,120,0.35); }
+.badge.big { width: 110px; height: 110px; font-size: 54px; border-width: 3px; }
+.badge-toast {
+  position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fadeIn 0.25s ease;
+}
+.badge-toast-inner { text-align: center; padding: 30px; animation: pop 0.55s var(--ease); }
+.badge-toast .badge.big { animation: badgeGlow 1.6s ease-in-out infinite alternate; }
+@keyframes badgeGlow { from { box-shadow: 0 0 10px rgba(255,45,120,0.6), 0 0 30px rgba(255,45,120,0.3); } to { box-shadow: 0 0 20px rgba(255,45,120,0.9), 0 0 60px rgba(255,45,120,0.5); } }
+
+/* ---------- Финал ---------- */
+.finale-hero { text-align: center; padding: 10px 10px 20px; display: flex; flex-direction: column; align-items: center; animation: pop 0.8s var(--ease); }
+.finale-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.finale-grid .card { text-align: center; }
+.finale-grid b { display: block; font-size: 30px; font-weight: 900; color: var(--pink); text-shadow: var(--glow-text); }
+.finale-grid span { font-size: 12px; color: var(--muted); }
+.letter { font-size: 17px; line-height: 1.6; background: linear-gradient(160deg, #1a1418, #141418); border-color: rgba(255,45,120,0.3); }
+.letter.sealed { text-align: center; color: var(--muted); }
