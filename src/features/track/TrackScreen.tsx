@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Header, ComingSoon } from '../../components/ui'
 import { HabitsScreen } from '../habits/HabitsScreen'
 import { FinanceScreen } from '../finance/FinanceScreen'
+import { SportScreen } from '../sport/SportScreen'
 
 export type TrackTab = 'sport' | 'exams' | 'projects' | 'habits' | 'finance'
 const TABS: TrackTab[] = ['sport', 'exams', 'projects', 'habits', 'finance']
@@ -30,7 +31,10 @@ export function TrackScreen() {
         ))}
       </div>
       <div style={{ marginTop: 16 }}>
-        {current === 'habits' ? <HabitsScreen /> : current === 'finance' ? <FinanceScreen /> : <ComingSoon />}
+        {current === 'sport' && <SportScreen />}
+        {current === 'habits' && <HabitsScreen />}
+        {current === 'finance' && <FinanceScreen />}
+        {(current === 'exams' || current === 'projects') && <ComingSoon />}
       </div>
     </div>
   )

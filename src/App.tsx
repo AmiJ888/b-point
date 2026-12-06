@@ -11,6 +11,7 @@ import { GoalsScreen } from './features/goals/GoalsScreen'
 import { MoreScreen, PlaceholderScreen } from './features/more/MoreScreen'
 import { JournalScreen } from './features/journal/JournalScreen'
 import { NoteEditor } from './features/journal/NoteEditor'
+import { WeighInPrompt } from './features/sport/WeighInPrompt'
 import { SettingsScreen } from './features/settings/SettingsScreen'
 
 export default function App() {
@@ -46,6 +47,7 @@ function Main() {
           <Route path="*" element={<Navigate to="/today" replace />} />
         </Routes>
         <TabBar />
+        <WeighInPrompt />
       </HashRouter>
   )
 }
