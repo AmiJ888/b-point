@@ -37,3 +37,14 @@ export function pickImages(multiple = true): Promise<File[]> {
     input.click()
   })
 }
+
+/** Выбор любого файла (например, бэкапа .json). */
+export function pickFile(accept: string): Promise<File[]> {
+  return new Promise((resolve) => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = accept
+    input.onchange = () => resolve(Array.from(input.files ?? []))
+    input.click()
+  })
+}
