@@ -115,6 +115,7 @@ function WeekList({ data, anchor }: { data: CalData; anchor: string }) {
           ...info.ranges.map((r) => ({ k: 'r' + r.id, c: r.color, text: `▬ ${r.title}`, neon: false })),
           ...info.events.map((e) => ({ k: 'e' + e.id, c: data.spheres.find((x) => x.id === e.sphereId)?.color ?? '#9A9AA5', text: `${e.time ? e.time + ' ' : ''}${e.title}`, neon: false })),
           ...info.deadlines.map((x) => ({ k: 'd' + x.id, c: x.color, text: `⏳ ${x.title}`, neon: false })),
+          ...info.milestones.map((m) => ({ k: 'm' + m.id, c: m.color, text: `${m.done ? '◆' : '◇'} ${m.title}`, neon: false })),
           ...info.tasks.map((x) => ({ k: 't' + x.id, c: '#9A9AA5', text: `${x.done ? '✓' : '○'} ${x.title}`, neon: false })),
           ...info.workouts.map((w) => ({ k: 'w' + w.id, c: '#3DDC97', text: `🏃‍♀️ ${w.type} · ${w.duration}′`, neon: false })),
         ]

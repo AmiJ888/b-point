@@ -16,6 +16,7 @@ import { FocusScreen } from './features/exams/FocusScreen'
 import { FocusPill } from './features/exams/FocusPill'
 import { DayScreen } from './features/calendar/DayScreen'
 import { ProjectDetail } from './features/projects/ProjectDetail'
+import { SphereDetail } from './features/goals/SphereDetail'
 import { SettingsScreen } from './features/settings/SettingsScreen'
 
 export default function App() {
@@ -43,6 +44,7 @@ function Main() {
           <Route path="/more" element={<MoreScreen />} />
           <Route path="/day/:date" element={<DayScreen />} />
           <Route path="/project/:id" element={<ProjectDetail />} />
+          <Route path="/sphere/:id" element={<SphereDetail />} />
           <Route path="/focus" element={<FocusScreen />} />
           <Route path="/journal" element={<JournalScreen />} />
           <Route path="/journal/:id" element={<NoteEditor />} />

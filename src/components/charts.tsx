@@ -122,3 +122,40 @@ export function BarChart({ labels, values, height = 140, color = PINK, highlight
     </svg>
   )
 }
+
+/** Радар (колесо баланса): значения 0..max по осям; несколько слоёв. */
+export function RadarChart({ axes, layers, max = 10, size = 300 }: {
+  axes: { label: string; color?: string }[]
+  layers: { values: number[]; color: string; fill?: boolean }[]
+  max?: number
+  size?: number
+}) {
+  const gid = useId().replace(/:/g, '')
+  const c = size / 2
+  const r = size / 2 - 44
+  const n = axes.length
+  const pt = (i: number, v: number) => {
+    const a = (Math.PI * 2 * i) / n - Math.PI / 2
+    return [c + Math.cos(a) * r * (v / max), c + Math.sin(a) * r * (v / max)] as const
+  }
+  const poly = (vals: number[]) => vals.map((v, i) => pt(i, v).join(',')).join(' ')
+  return (
+    <svg viewBox={`0 0 ${size} ${size}`} width="100%" style={{ display: 'block', maxWidth: size, margin: '0 auto', overflow: 'visible' }}>
+      <defs>
+        <filter id={`r${gid}`} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      {[2, 4, 6, 8, 10].map((lv) => <polygon key={lv} points={poly(axes.map(() => lv))} fill="none" stroke="#26262C" />)}
+      {axes.map((_, i) => { const [x, y] = pt(i, max); return <line key={i} x1={c} y1={c} x2={x} y2={y} stroke="#26262C" /> })}
+      {layers.map((l, k) => (
+        <polygon key={k} points={poly(l.values)} fill={l.fill ? l.color : 'none'} fillOpacity={0.18} stroke={l.color}
+          strokeWidth={2.2} strokeLinejoin="round" strokeDasharray={l.fill ? undefined : '5 4'} filter={l.fill ? `url(#r${gid})` : undefined} />
+      ))}
+      {axes.map((a, i) => {
+        const [x, y] = pt(i, max + 2.6)
+        return <text key={i} x={x} y={y + 4} fill={a.color ?? "#9A9AA5"} fontSize="17" fontWeight="600" textAnchor="middle">{a.label}</text>
+      })}
+    </svg>
+  )
+}

@@ -58,7 +58,7 @@ export function DayScreen() {
   const sphereColor = (id?: string) => data.spheres.find((x) => x.id === id)?.color ?? '#9A9AA5'
   const undone = info.tasks.filter((x) => !x.done).length
   const isEmpty = !info.events.length && !info.ranges.length && !info.deadlines.length && !info.tasks.length
-    && !info.workouts.length && !info.sessions.length && !info.weight && !info.exams.length && date !== s.challengeEnd
+    && !info.workouts.length && !info.sessions.length && !info.milestones.length && !info.weight && !info.exams.length && date !== s.challengeEnd
 
   const title = fmt(date, s.lang, 'd MMMM')
   return (
@@ -108,6 +108,20 @@ export function DayScreen() {
                       <div>{e.title}</div>
                       <div className="dim small">{t(`calendar.kinds.${e.kind}`)}{e.repeat !== 'none' && ` · ↻ ${t(`calendar.repeats.${e.repeat}`)}`}</div>
                     </span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {info.milestones.length > 0 && (
+            <>
+              <div className="section-title">{t('spheres.milestones')}</div>
+              <div className="list">
+                {info.milestones.map((m) => (
+                  <button key={m.id} className="list-row" onClick={() => db.milestones.update(m.id, { done: !m.done })}>
+                    <span style={{ color: m.color }}>{m.done ? '◆' : '◇'}</span>
+                    <span className="grow" style={{ textDecoration: m.done ? 'line-through' : undefined }}>{m.title}</span>
                   </button>
                 ))}
               </div>

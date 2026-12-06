@@ -3,7 +3,7 @@
    Добавить фото → тап по карточке, чтобы изменить подпись/сферу/порядок.
    «Смотреть» — полноэкранный режим, «Обои» — картинка для экрана блокировки.
    ========================================================== */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, uid } from '../../db/db'
@@ -35,6 +35,7 @@ export function VisionBoard() {
   const [editing, setEditing] = useState<VisionCard | undefined>()
   const [viewer, setViewer] = useState<number | null>(null)
   const [wallOpen, setWallOpen] = useState(false)
+  const reorder = useReorder(cards)
 
   return (
     <div>
@@ -45,10 +46,13 @@ export function VisionBoard() {
         </div>
       )}
       {cards.length === 0 && <div className="card empty" style={{ marginBottom: 12 }}>{t('vision.empty')}</div>}
+      {cards.length > 1 && <div className="dim small" style={{ margin: '0 4px 10px' }}>{t('vision.dragHint')}</div>}
 
       <div className="vb-grid">
-        {cards.map((c) => (
-          <button key={c.id} className="vb-card" onClick={() => setEditing(c)}>
+        {reorder.list.map((c) => (
+          <button key={c.id} data-vid={c.id} className={'vb-card' + (reorder.dragId === c.id ? ' dragging' : '')}
+            onPointerDown={(e) => reorder.press(e, c.id)} onClick={() => !reorder.wasDrag() && setEditing(c)}
+            onContextMenu={(e) => e.preventDefault()}>
             <img src={c.data} alt="" loading="lazy" />
             {c.sphereId && <span className="sph">{spheres.find((s) => s.id === c.sphereId)?.emoji}</span>}
             {c.caption && <div className="cap">{c.caption}</div>}
@@ -60,7 +64,7 @@ export function VisionBoard() {
         </button>
       </div>
 
-      <CardSheet card={editing} cards={cards} onClose={() => setEditing(undefined)} />
+      <CardSheet card={editing} onClose={() => setEditing(undefined)} />
       {viewer !== null && <VisionViewer cards={cards} start={viewer} onClose={() => setViewer(null)} />}
       <WallpaperSheet open={wallOpen} cards={cards} onClose={() => setWallOpen(false)} />
     </div>
@@ -68,7 +72,7 @@ export function VisionBoard() {
 }
 
 /** Редактирование карточки: подпись, сфера, порядок, удаление. */
-function CardSheet({ card, cards, onClose }: { card?: VisionCard; cards: VisionCard[]; onClose: () => void }) {
+function CardSheet({ card, onClose }: { card?: VisionCard; onClose: () => void }) {
   const { t } = useTranslation()
   const spheres = useLiveQuery(() => db.spheres.orderBy('order').toArray(), []) ?? []
   const [caption, setCaption] = useState('')
@@ -80,18 +84,6 @@ function CardSheet({ card, cards, onClose }: { card?: VisionCard; cards: VisionC
   }, [card])
 
   if (!card) return null
-  const idx = cards.findIndex((c) => c.id === card.id)
-
-  /** Поменять местами с соседней карточкой. */
-  async function move(d: -1 | 1) {
-    const other = cards[idx + d]
-    if (!other || !card) return
-    await db.transaction('rw', db.visionCards, async () => {
-      await db.visionCards.update(card.id, { order: other.order })
-      await db.visionCards.update(other.id, { order: card.order })
-    })
-  }
-
   async function save() {
     await db.visionCards.update(card!.id, { caption: caption.trim() || undefined, sphereId })
     onClose()
@@ -117,10 +109,6 @@ function CardSheet({ card, cards, onClose }: { card?: VisionCard; cards: VisionC
           {spheres.map((s) => (
             <button key={s.id} className={'chip' + (sphereId === s.id ? ' active' : '')} onClick={() => setSphereId(s.id)}>{s.emoji} {s.name}</button>
           ))}
-        </div>
-        <div className="row">
-          <button className="btn grow" disabled={idx <= 0} onClick={() => move(-1)}>←</button>
-          <button className="btn grow" disabled={idx >= cards.length - 1} onClick={() => move(1)}>→</button>
         </div>
         <button className="btn primary block" onClick={save}>{t('common.save')}</button>
         <button className="btn danger block" onClick={remove}>{t('common.delete')}</button>
@@ -174,4 +162,72 @@ function WallpaperSheet({ open, cards, onClose }: { open: boolean; cards: Vision
       </div>
     </Sheet>
   )
+}
+
+/**
+ * Перетаскивание карточек борда: удерживай ~0.3 с и веди пальцем.
+ * Порядок меняется «вживую», сохраняется, когда отпускаешь палец.
+ */
+function useReorder(cards: VisionCard[]) {
+  const [list, setList] = useState(cards)
+  const [dragId, setDragId] = useState<string | null>(null)
+  const dragRef = useRef<string | null>(null)
+  const listRef = useRef(cards)
+  const timer = useRef<number | undefined>(undefined)
+  const start = useRef<{ x: number; y: number } | null>(null)
+  const dragged = useRef(false)
+
+  useEffect(() => { if (!dragRef.current) { setList(cards); listRef.current = cards } }, [cards])
+
+  useEffect(() => {
+    const noScroll = (e: TouchEvent) => { if (dragRef.current) e.preventDefault() }
+    function move(e: PointerEvent) {
+      if (!dragRef.current) {
+        if (start.current && Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 8) { clearTimeout(timer.current); start.current = null }
+        return
+      }
+      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-vid]') as HTMLElement | null
+      const over = el?.dataset.vid
+      if (!over || over === dragRef.current) return
+      const cur = listRef.current
+      const from = cur.findIndex((c) => c.id === dragRef.current)
+      const to = cur.findIndex((c) => c.id === over)
+      const next = [...cur]
+      next.splice(to, 0, next.splice(from, 1)[0])
+      listRef.current = next
+      setList(next)
+    }
+    async function up() {
+      clearTimeout(timer.current); start.current = null
+      if (!dragRef.current) return
+      dragRef.current = null; setDragId(null)
+      await db.transaction('rw', db.visionCards, async () => {
+        await Promise.all(listRef.current.map((c, i) => db.visionCards.update(c.id, { order: i })))
+      })
+    }
+    document.addEventListener('touchmove', noScroll, { passive: false })
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    return () => {
+      document.removeEventListener('touchmove', noScroll)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+    }
+  }, [])
+
+  return {
+    list, dragId,
+    press(e: React.PointerEvent, id: string) {
+      dragged.current = false
+      start.current = { x: e.clientX, y: e.clientY }
+      clearTimeout(timer.current)
+      timer.current = window.setTimeout(() => {
+        start.current = null; dragged.current = true
+        dragRef.current = id; setDragId(id); navigator.vibrate?.(15)
+      }, 300)
+    },
+    wasDrag: () => dragged.current,
+  }
 }

@@ -7,7 +7,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
 import type {
-  CalendarEvent, Exam, FocusSession, ISODate, Project, Sphere, Task, Weight, Workout,
+  CalendarEvent, Exam, FocusSession, ISODate, Milestone, Project, Sphere, Task, Weight, Workout,
 } from '../../db/types'
 import { fromISO } from '../../lib/dates'
 
@@ -20,15 +20,16 @@ export interface CalData {
   weights: Weight[]
   exams: Exam[]
   spheres: Sphere[]
+  milestones: Milestone[]
 }
 
 export function useCalendarData(): CalData | undefined {
   return useLiveQuery(async () => {
-    const [events, tasks, projects, workouts, sessions, weights, exams, spheres] = await Promise.all([
+    const [events, tasks, projects, workouts, sessions, weights, exams, spheres, milestones] = await Promise.all([
       db.events.toArray(), db.tasks.toArray(), db.projects.toArray(), db.workouts.toArray(),
-      db.focusSessions.toArray(), db.weights.toArray(), db.exams.toArray(), db.spheres.toArray(),
+      db.focusSessions.toArray(), db.weights.toArray(), db.exams.toArray(), db.spheres.toArray(), db.milestones.toArray(),
     ])
-    return { events, tasks, projects, workouts, sessions, weights, exams, spheres }
+    return { events, tasks, projects, workouts, sessions, weights, exams, spheres, milestones }
   }, [])
 }
 
@@ -60,6 +61,7 @@ export interface DayInfo {
   studyMin: number
   weight?: Weight
   exams: Exam[]
+  milestones: (Milestone & { color: string })[] // шаги целей сфер
   dots: string[] // цвета точек в ячейке месяца
 }
 
@@ -85,13 +87,15 @@ export function dayInfo(data: CalData, d: ISODate): DayInfo {
   const sessions = data.sessions.filter((s) => s.date === d).sort((a, b) => a.start.localeCompare(b.start))
   const studyMin = sessions.reduce((a, s) => a + s.minutes, 0)
   const exams = data.exams.filter((e) => e.date === d)
+  const milestones = data.milestones.filter((m) => m.date === d).map((m) => ({ ...m, color: sphereColor(m.sphereId) }))
 
   const dots = [
     ...events.map((e) => sphereColor(e.sphereId)),
     ...deadlines.map((x) => x.color),
     ...tasks.filter((x) => !x.done).map((x) => projColor(x.projectId)),
+    ...milestones.filter((m) => !m.done).map((m) => m.color),
     ...(workouts.length ? ['#3DDC97'] : []),
   ].slice(0, 4)
 
-  return { events, ranges, deadlines, tasks, workouts, sessions, studyMin, weight: data.weights.find((w) => w.date === d), exams, dots }
+  return { events, ranges, deadlines, tasks, workouts, sessions, studyMin, weight: data.weights.find((w) => w.date === d), exams, milestones, dots }
 }

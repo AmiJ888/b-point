@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useNavigate } from 'react-router-dom'
-import { db } from '../../db/db'
+import { db, kvGet } from '../../db/db'
 import type { Task } from '../../db/types'
 import { useSettings } from '../../lib/store'
 import { getChallenge, quoteOfDay } from '../../lib/challenge'
@@ -49,6 +49,7 @@ export function TodayScreen() {
   const [editTask, setEditTask] = useState<Task | undefined>()
   const openTask = (task?: Task) => { setEditTask(task); setTaskOpen(true) }
 
+  const manifesto = useLiveQuery(() => kvGet('manifesto', ''), []) ?? ''
   const builtin = t('quotes', { returnObjects: true }) as string[]
   const quote = quoteOfDay([...builtin, ...myQuotes.map((q) => q.text)])
 
@@ -161,6 +162,17 @@ export function TodayScreen() {
           })}
         </div>
       ) : <div className="card empty">{t('tasks.noDeadlines')}</div>}
+
+      {/* Версия 2.0 */}
+      <Link to="/goals/pointB" className="card version-card" style={{ display: 'block', marginTop: 12 }}>
+        <div className="spread">
+          <span className="neon-text" style={{ fontWeight: 800 }}>✦ {t('pointB.card')}</span>
+          <span className="blue small">{fmt(s.challengeEnd, s.lang, 'd MMMM')}</span>
+        </div>
+        <div className={manifesto ? '' : 'muted small'} style={{ marginTop: 8, lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+          {manifesto || t('pointB.empty')}
+        </div>
+      </Link>
 
       <VisionWidget />
 
