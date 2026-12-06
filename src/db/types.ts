@@ -20,6 +20,8 @@ export interface Settings {
   pomodoroWork: number // минуты
   pomodoroBreak: number
   measurementFields: string[] // названия замеров (талия, бёдра…)
+  currency?: string // символ валюты для финансов
+  monthlyBudget?: number // лимит расходов в месяц
   lastBackup?: string // ISO
 }
 
@@ -267,4 +269,60 @@ export interface Achievement {
 export interface KV {
   key: string
   value: unknown
+}
+
+/* ---------- Дневник (в стиле Apple Notes) ---------- */
+export interface Note {
+  id: string
+  date: ISODate // к какому дню относится запись
+  createdAt: string // ISO
+  updatedAt: string // ISO
+  text: string // первая строка — заголовок
+  mood?: number // 1–5
+  pinned?: boolean
+  photos?: string[] // dataURL, сжатые
+}
+
+/* ---------- Финансы ---------- */
+export type TxType = 'expense' | 'income'
+
+export interface FinCategory {
+  id: string
+  name: string
+  emoji: string
+  type: TxType
+  order: number
+}
+
+export interface Transaction {
+  id: string
+  date: ISODate
+  type: TxType
+  amount: number
+  categoryId: string
+  note?: string
+}
+
+/** Финансовая цель (накопление). */
+export interface FinGoal {
+  id: string
+  name: string
+  emoji: string
+  target: number
+  saved: number
+  deadline?: ISODate
+  order: number
+  doneAt?: string
+}
+
+/** Хотелка (wishlist). */
+export interface Wish {
+  id: string
+  name: string
+  price?: number
+  link?: string
+  photo?: string
+  priority: 1 | 2 | 3 // 3 — очень хочу
+  bought?: boolean
+  createdAt: ISODate
 }

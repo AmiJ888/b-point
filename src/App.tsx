@@ -9,6 +9,8 @@ import { TrackScreen } from './features/track/TrackScreen'
 import { CalendarScreen } from './features/calendar/CalendarScreen'
 import { GoalsScreen } from './features/goals/GoalsScreen'
 import { MoreScreen, PlaceholderScreen } from './features/more/MoreScreen'
+import { JournalScreen } from './features/journal/JournalScreen'
+import { NoteEditor } from './features/journal/NoteEditor'
 import { SettingsScreen } from './features/settings/SettingsScreen'
 
 export default function App() {
@@ -34,6 +36,8 @@ function Main() {
           <Route path="/goals" element={<GoalsScreen />} />
           <Route path="/goals/:tab" element={<GoalsScreen />} />
           <Route path="/more" element={<MoreScreen />} />
+          <Route path="/journal" element={<JournalScreen />} />
+          <Route path="/journal/:id" element={<NoteEditor />} />
           <Route path="/more/settings" element={<SettingsScreen />} />
           <Route path="/more/reflection" element={<PlaceholderScreen titleKey="more.reflection" />} />
           <Route path="/more/stats" element={<PlaceholderScreen titleKey="more.stats" />} />

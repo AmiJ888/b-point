@@ -37,6 +37,11 @@ export class BPointDB extends Dexie {
   quotes!: Table<T.Quote, string>
   achievements!: Table<T.Achievement, string>
   kv!: Table<T.KV, string>
+  notes!: Table<T.Note, string>
+  finCategories!: Table<T.FinCategory, string>
+  transactions!: Table<T.Transaction, string>
+  finGoals!: Table<T.FinGoal, string>
+  wishes!: Table<T.Wish, string>
 
   constructor() {
     super('b-point')
@@ -69,6 +74,15 @@ export class BPointDB extends Dexie {
       quotes: 'id',
       achievements: 'id',
       kv: 'key',
+    })
+    // v2: дневник и финансы
+    // (категории трат создаются в ensureSeed, если их ещё нет)
+    this.version(2).stores({
+      notes: 'id, date, updatedAt',
+      finCategories: 'id, type, order',
+      transactions: 'id, date, categoryId',
+      finGoals: 'id, order',
+      wishes: 'id, createdAt',
     })
   }
 }

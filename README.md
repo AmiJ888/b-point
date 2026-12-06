@@ -16,7 +16,7 @@
 - `src/i18n` — тексты на русском (`ru.ts`) и английском (`en.ts`)
 - `src/theme` — цвета и стили
 - `src/components` — общие компоненты (таб-бар, шторка, иконки)
-- `src/features/*` — экраны по разделам
+- `src/features/*` — экраны по разделам (journal — дневник, finance — финансы)
 - `src/lib` — даты, расчёты челленджа, состояние
 
 Деплой: GitHub Actions (`.github/workflows/deploy.yml`) публикует на GitHub Pages при каждом push в `main`.

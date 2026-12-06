@@ -22,6 +22,7 @@ import { TaskList } from '../tasks/TaskList'
 import { TaskSheet } from '../tasks/TaskSheet'
 import { VisionWidget } from '../vision/VisionWidget'
 import { NowNext } from './NowNext'
+import { todaysNoteId } from '../journal/notes'
 
 export function TodayScreen() {
   const { t } = useTranslation()
@@ -114,6 +115,7 @@ export function TodayScreen() {
         <button className="btn" onClick={() => nav('/track/sport?add=1')}><span className="pink"><Icon name="run" /></span>{t('quick.workout')}</button>
         <button className="btn" onClick={() => nav('/track/exams?focus=1')}><span className="pink"><Icon name="play" /></span>{t('quick.focus')}</button>
         <button className="btn" onClick={() => openTask()}><span className="pink"><Icon name="plus" /></span>{t('quick.task')}</button>
+        <button className="btn" onClick={async () => nav(`/journal/${await todaysNoteId()}`)}><span className="pink"><Icon name="book" /></span>{t('quick.note')}</button>
       </div>
 
       {/* Привычки */}

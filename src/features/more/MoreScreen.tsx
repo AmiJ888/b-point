@@ -12,6 +12,7 @@ export function MoreScreen() {
   const s = useSettings()
   const open = isFinaleOpen(s)
   const items = [
+    { to: '/journal', icon: 'book', label: t('more.journal') },
     { to: '/more/reflection', icon: 'heart', label: t('more.reflection') },
     { to: '/more/stats', icon: 'chart', label: t('more.stats') },
     { to: '/more/achievements', icon: 'trophy', label: t('more.achievements') },

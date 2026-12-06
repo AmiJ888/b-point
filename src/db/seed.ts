@@ -64,7 +64,10 @@ const WORKOUT_TYPES = ['run', 'gym', 'home', 'yoga', 'stretch', 'other'] as cons
 /** Создаёт стартовые данные, если база пустая. */
 export async function ensureSeed(): Promise<Settings> {
   const existing = await db.settings.get('main')
-  if (existing) return existing
+  if (existing) {
+    await seedFinCategories(existing.lang) // для тех, у кого приложение стояло до появления финансов
+    return existing
+  }
 
   const t = i18n.getFixedT('ru')
   const today = todayISO()
@@ -88,6 +91,7 @@ export async function ensureSeed(): Promise<Settings> {
     )
     await db.workoutTypes.bulkPut(WORKOUT_TYPES.map((k) => ({ id: `wt-${k}`, name: t(`seed.workoutTypes.${k}`) })))
   })
+  await seedFinCategories('ru')
   return settings
 }
 
@@ -101,6 +105,35 @@ export async function localizeSeed(lang: Lang) {
     for (const s of SPHERES) await db.spheres.update(`sph-${s.key}`, { name: t(`seed.spheres.${s.key}`) })
     for (const p of PROJECTS) await db.projects.update(`prj-${p.key}`, { name: t(`seed.projects.${p.key}`) })
     for (const k of WORKOUT_TYPES) await db.workoutTypes.update(`wt-${k}`, { name: t(`seed.workoutTypes.${k}`) })
+    for (const c of FIN_CATEGORIES) await db.finCategories.update(`fc-${c.key}`, { name: t(`seed.fin.${c.key}`) })
     await db.settings.update('main', { measurementFields: t('seed.measurements', { returnObjects: true }) as string[] })
   })
+}
+
+/** Категории доходов и расходов. */
+const FIN_CATEGORIES = [
+  { key: 'food', emoji: '🛒', type: 'expense' },
+  { key: 'cafe', emoji: '☕', type: 'expense' },
+  { key: 'transport', emoji: '🚕', type: 'expense' },
+  { key: 'shopping', emoji: '🛍️', type: 'expense' },
+  { key: 'beauty', emoji: '💅', type: 'expense' },
+  { key: 'study', emoji: '📚', type: 'expense' },
+  { key: 'fun', emoji: '🎬', type: 'expense' },
+  { key: 'gifts', emoji: '🎁', type: 'expense' },
+  { key: 'subscriptions', emoji: '📱', type: 'expense' },
+  { key: 'health', emoji: '💊', type: 'expense' },
+  { key: 'otherExp', emoji: '📦', type: 'expense' },
+  { key: 'salary', emoji: '💼', type: 'income' },
+  { key: 'allowance', emoji: '👛', type: 'income' },
+  { key: 'gift', emoji: '🎉', type: 'income' },
+  { key: 'side', emoji: '✨', type: 'income' },
+  { key: 'otherInc', emoji: '➕', type: 'income' },
+] as const
+
+export async function seedFinCategories(lang: Lang) {
+  if ((await db.finCategories.count()) > 0) return
+  const t = i18n.getFixedT(lang)
+  await db.finCategories.bulkPut(
+    FIN_CATEGORIES.map((c, i) => ({ id: `fc-${c.key}`, name: t(`seed.fin.${c.key}`), emoji: c.emoji, type: c.type, order: i })),
+  )
 }

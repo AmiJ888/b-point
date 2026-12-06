@@ -9,6 +9,8 @@ import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, uid } from '../../db/db'
 import { Icon } from '../../components/Icon'
+import { CurrencyPicker } from '../finance/FinanceScreen'
+import { num } from '../../lib/units'
 import { updateSettings, useSettings } from '../../lib/store'
 import { Header, Segmented } from '../../components/ui'
 import type { ExamId, Lang } from '../../db/types'
@@ -88,6 +90,17 @@ export function SettingsScreen() {
       <div className="card row">
         <NumberField label={t('settings.pomodoroWork')} value={s.pomodoroWork} onSave={(pomodoroWork) => updateSettings({ pomodoroWork })} />
         <NumberField label={t('settings.pomodoroBreak')} value={s.pomodoroBreak} onSave={(pomodoroBreak) => updateSettings({ pomodoroBreak })} />
+      </div>
+
+      <div className="section-title">{t('track.finance')}</div>
+      <div className="card stack">
+        <div className="muted small">{t('finance.currency')}</div>
+        <CurrencyPicker />
+        <div className="field">
+          <label>{t('settings.budget')}{s.currency ? `, ${s.currency}` : ''}</label>
+          <input type="number" inputMode="decimal" defaultValue={s.monthlyBudget ?? ''}
+            onBlur={(e) => updateSettings({ monthlyBudget: num(e.target.value) })} />
+        </div>
       </div>
 
       <div className="section-title">{t('settings.habits')}</div>
