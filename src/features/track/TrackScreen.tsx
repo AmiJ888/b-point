@@ -2,11 +2,12 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Header, ComingSoon } from '../../components/ui'
+import { Header } from '../../components/ui'
 import { HabitsScreen } from '../habits/HabitsScreen'
 import { FinanceScreen } from '../finance/FinanceScreen'
 import { SportScreen } from '../sport/SportScreen'
 import { ExamsScreen } from '../exams/ExamsScreen'
+import { ProjectsScreen } from '../projects/ProjectsScreen'
 
 export type TrackTab = 'sport' | 'exams' | 'projects' | 'habits' | 'finance'
 const TABS: TrackTab[] = ['sport', 'exams', 'projects', 'habits', 'finance']
@@ -36,7 +37,7 @@ export function TrackScreen() {
         {current === 'habits' && <HabitsScreen />}
         {current === 'finance' && <FinanceScreen />}
         {current === 'exams' && <ExamsScreen />}
-        {current === 'projects' && <ComingSoon />}
+        {current === 'projects' && <ProjectsScreen />}
       </div>
     </div>
   )

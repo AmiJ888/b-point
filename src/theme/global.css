@@ -356,3 +356,46 @@ input[type='range']:focus { box-shadow: none; }
   background: rgba(20,20,24,0.92); border: 1px solid rgba(255,45,120,0.5); box-shadow: var(--glow-sm);
   font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
+
+/* ---------- Проекты ---------- */
+.project-card { width: 100%; text-align: left; border-left: 4px solid; }
+.badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border: 1px solid; border-radius: 99px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ---------- Календарь: месяц ---------- */
+.cal-head { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; color: var(--dim); font-weight: 600; margin-bottom: 4px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; }
+.cal-cell {
+  position: relative; min-height: 76px; display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+  padding: 4px 0 4px; border-top: 1px solid var(--border); overflow: hidden;
+}
+.cal-cell.out { opacity: 0.3; }
+.cal-cell .num { align-self: center; width: 26px; height: 26px; line-height: 26px; border-radius: 13px; font-size: 14px; font-weight: 600; }
+.cal-cell.today .num { background: var(--pink); color: #fff; box-shadow: var(--glow); }
+.cal-cell.special { box-shadow: inset 0 0 0 1px rgba(255,45,120,0.6), inset 0 0 12px rgba(255,45,120,0.25); border-radius: 10px; }
+.cal-cell .tag { font-size: 9px; font-weight: 800; color: var(--pink); text-shadow: var(--glow-sm); text-align: center; line-height: 1; }
+.cal-cell .range { font-size: 9px; line-height: 13px; height: 13px; padding: 0 3px; color: #0A0A0C; font-weight: 700; white-space: nowrap; overflow: hidden; opacity: 0.9; }
+.cal-cell .dots { display: flex; justify-content: center; gap: 3px; min-height: 6px; }
+.cal-cell .dots i { width: 5px; height: 5px; border-radius: 3px; }
+.cal-cell .study { font-size: 9.5px; color: var(--blue); font-weight: 700; text-align: center; white-space: nowrap; }
+
+/* ---------- План дня по часам ---------- */
+.timeline { position: relative; margin-left: 44px; margin-right: 0; touch-action: pan-y; }
+.hour-line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border); }
+.hour-line span { position: absolute; left: -44px; top: -8px; width: 38px; text-align: right; font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.plan-block {
+  position: absolute; left: 4px; right: 22px; border: 1px solid; border-left-width: 4px; border-radius: 10px;
+  padding: 4px 8px; overflow: hidden; z-index: 2; transition: box-shadow 0.2s; -webkit-user-select: none; user-select: none;
+}
+.plan-block.dragging { z-index: 5; opacity: 0.92; }
+.plan-block .title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plan-block .time { font-size: 11px; color: var(--muted); }
+.plan-block .resize { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; touch-action: none; cursor: ns-resize; }
+.plan-block .resize::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 24px; height: 3px; margin-left: -12px; border-radius: 2px; background: rgba(255,255,255,0.35); }
+.done-bar { position: absolute; right: 4px; width: 12px; border-radius: 6px; background: var(--blue); box-shadow: var(--glow-blue); z-index: 3; }
+.now-line { position: absolute; left: -6px; right: 0; height: 2px; background: var(--pink); box-shadow: var(--glow); z-index: 4; }
+.now-line::before { content: ''; position: absolute; left: -4px; top: -4px; width: 10px; height: 10px; border-radius: 5px; background: var(--pink); }
+.task-chip { touch-action: none; cursor: grab; }
+.drag-ghost {
+  position: fixed; z-index: 300; transform: translate(-50%, -120%); pointer-events: none;
+  padding: 8px 14px; border-radius: 12px; background: var(--pink); color: #fff; font-weight: 700; font-size: 14px; box-shadow: var(--glow);
+}

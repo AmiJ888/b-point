@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Link } from 'react-router-dom'
 import { db } from '../../db/db'
 import { todayISO } from '../../lib/dates'
 
@@ -16,7 +17,9 @@ export function NowNext() {
     const id = setInterval(() => setNow(new Date()), 60_000) // обновляем раз в минуту
     return () => clearInterval(id)
   }, [])
-  if (!blocks.length) return null
+  if (!blocks.length) {
+    return <Link to={`/day/${today}?view=timeline`} className="card tight row muted small" style={{ marginTop: 12 }}>🗓 {t('plan.empty')} →</Link>
+  }
 
   const m = now.getHours() * 60 + now.getMinutes()
   const cur = blocks.find((b) => b.start <= m && m < b.end)
@@ -24,7 +27,7 @@ export function NowNext() {
   if (!cur && !next) return null
 
   return (
-    <div className="row" style={{ marginTop: 12, alignItems: 'stretch' }}>
+    <Link to={`/day/${today}?view=timeline`} className="row" style={{ marginTop: 12, alignItems: 'stretch' }}>
       {[{ b: cur, label: t('plan.now'), neon: true }, { b: next, label: t('plan.next'), neon: false }].map(({ b, label, neon }) => (
         <div key={label} className={'card tight grow' + (neon && b ? ' neon' : '')}>
           <div className={neon ? 'pink small' : 'blue small'} style={{ fontWeight: 700 }}>{label}</div>
@@ -36,6 +39,6 @@ export function NowNext() {
           ) : <div className="dim small" style={{ marginTop: 4 }}>—</div>}
         </div>
       ))}
-    </div>
+    </Link>
   )
 }

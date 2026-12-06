@@ -14,6 +14,8 @@ import { NoteEditor } from './features/journal/NoteEditor'
 import { WeighInPrompt } from './features/sport/WeighInPrompt'
 import { FocusScreen } from './features/exams/FocusScreen'
 import { FocusPill } from './features/exams/FocusPill'
+import { DayScreen } from './features/calendar/DayScreen'
+import { ProjectDetail } from './features/projects/ProjectDetail'
 import { SettingsScreen } from './features/settings/SettingsScreen'
 
 export default function App() {
@@ -39,6 +41,8 @@ function Main() {
           <Route path="/goals" element={<GoalsScreen />} />
           <Route path="/goals/:tab" element={<GoalsScreen />} />
           <Route path="/more" element={<MoreScreen />} />
+          <Route path="/day/:date" element={<DayScreen />} />
+          <Route path="/project/:id" element={<ProjectDetail />} />
           <Route path="/focus" element={<FocusScreen />} />
           <Route path="/journal" element={<JournalScreen />} />
           <Route path="/journal/:id" element={<NoteEditor />} />
