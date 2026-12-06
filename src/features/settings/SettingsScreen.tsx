@@ -3,9 +3,12 @@
    Этап 1: язык, даты, экзамены, единицы, Помодоро.
    Сферы, привычки, фразы, экспорт/импорт — на следующих этапах.
    ========================================================== */
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../../db/db'
+import { db, uid } from '../../db/db'
+import { Icon } from '../../components/Icon'
 import { updateSettings, useSettings } from '../../lib/store'
 import { Header, Segmented } from '../../components/ui'
 import type { ExamId, Lang } from '../../db/types'
@@ -87,11 +90,53 @@ export function SettingsScreen() {
         <NumberField label={t('settings.pomodoroBreak')} value={s.pomodoroBreak} onSave={(pomodoroBreak) => updateSettings({ pomodoroBreak })} />
       </div>
 
+      <div className="section-title">{t('settings.habits')}</div>
+      <Link to="/track/habits" className="list list-row">
+        <span className="grow">{t('settings.habits')}</span>
+        <Icon name="chevron" size={18} className="chev" />
+      </Link>
+
+      <QuotesEditor />
+
       <div className="section-title">{t('settings.data')}</div>
       <div className="card muted small">
         {t('settings.storedLocally')}
         <div className="dim" style={{ marginTop: 6 }}>{t('settings.version')}: {__APP_VERSION__}</div>
       </div>
     </div>
+  )
+}
+
+/** Свои мотивационные фразы: добавить / удалить. */
+function QuotesEditor() {
+  const { t } = useTranslation()
+  const quotes = useLiveQuery(() => db.quotes.toArray(), []) ?? []
+  const [text, setText] = useState('')
+  const add = async () => {
+    if (!text.trim()) return
+    await db.quotes.add({ id: uid(), text: text.trim() })
+    setText('')
+  }
+  return (
+    <>
+      <div className="section-title">{t('settings.quotes')}</div>
+      <div className="stack">
+        {quotes.length > 0 && (
+          <div className="list">
+            {quotes.map((q) => (
+              <div key={q.id} className="list-row">
+                <span className="grow">{q.text}</span>
+                <button className="icon-btn dim" onClick={() => db.quotes.delete(q.id)} aria-label={t('common.delete')}><Icon name="trash" size={20} /></button>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="row">
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t('settings.quotePlaceholder')} onKeyDown={(e) => e.key === 'Enter' && add()} />
+          <button className="btn" onClick={add} aria-label={t('common.add')}><Icon name="plus" /></button>
+        </div>
+        <div className="dim small" style={{ paddingLeft: 4 }}>{t('settings.quotesHint')}</div>
+      </div>
+    </>
   )
 }

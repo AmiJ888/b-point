@@ -72,8 +72,8 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
 
 export function Logo({ size = 64 }: { size?: number }) {
   return (
-    <img src={`${import.meta.env.BASE_URL}icons/logo-256.png`} width={size} height={size} alt=""
-      style={{ borderRadius: size * 0.22, display: 'block' }} />
+    <img src={`${import.meta.env.BASE_URL}icons/logo.svg`} width={size} height={size} alt=""
+      style={{ borderRadius: size * 0.24, display: 'block', boxShadow: '0 0 0 1px var(--border)' }} />
   )
 }
 

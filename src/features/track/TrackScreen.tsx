@@ -2,6 +2,7 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Header, Segmented, ComingSoon } from '../../components/ui'
+import { HabitsScreen } from '../habits/HabitsScreen'
 
 export type TrackTab = 'sport' | 'exams' | 'projects' | 'habits'
 const TABS: TrackTab[] = ['sport', 'exams', 'projects', 'habits']
@@ -18,7 +19,7 @@ export function TrackScreen() {
       <Segmented value={current} onChange={(v) => nav(`/track/${v}`, { replace: true })}
         options={TABS.map((v) => ({ value: v, label: t(`track.${v}`) }))} />
       <div style={{ marginTop: 16 }}>
-        <ComingSoon />
+        {current === 'habits' ? <HabitsScreen /> : <ComingSoon />}
       </div>
     </div>
   )

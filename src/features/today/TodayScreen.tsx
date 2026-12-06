@@ -1,36 +1,66 @@
 /* ==========================================================
    «Сегодня» — главный экран.
-   Этап 1: счётчик челленджа, отсчёт до экзаменов, фраза дня.
-   Привычки, задачи, дедлайны, «Сейчас/Дальше» — этап 2.
+   Счётчик челленджа → экзамены → Сейчас/Дальше → быстрые кнопки →
+   привычки → задачи → дедлайны → визуал-борд → фраза дня.
    ========================================================== */
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Link, useNavigate } from 'react-router-dom'
 import { db } from '../../db/db'
+import type { Task } from '../../db/types'
 import { useSettings } from '../../lib/store'
 import { getChallenge, quoteOfDay } from '../../lib/challenge'
 import { daysBetween, fmt, todayISO } from '../../lib/dates'
+import { isScheduled, logId } from '../../lib/habits'
+import { upcomingDeadlines } from '../../lib/deadlines'
 import { Logo, ProgressBar } from '../../components/ui'
+import { Icon } from '../../components/Icon'
+import { HabitList } from '../habits/HabitList'
+import { useHabits } from '../habits/useHabits'
+import { TaskList } from '../tasks/TaskList'
+import { TaskSheet } from '../tasks/TaskSheet'
+import { VisionWidget } from '../vision/VisionWidget'
+import { NowNext } from './NowNext'
 
 export function TodayScreen() {
   const { t } = useTranslation()
+  const nav = useNavigate()
   const s = useSettings()
+  const today = todayISO()
   const c = getChallenge(s)
+
   const exams = useLiveQuery(() => db.exams.toArray().then((a) => a.sort((x, y) => (x.id < y.id ? 1 : -1))), []) ?? []
   const myQuotes = useLiveQuery(() => db.quotes.toArray(), []) ?? []
+  const { habits, done } = useHabits()
+  const todaysHabits = habits.filter((h) => isScheduled(h, today))
+  const doneCount = todaysHabits.filter((h) => done.has(logId(h.id, today))).length
+
+  // Задачи на сегодня: запланированные на сегодня + с дедлайном сегодня + просроченные невыполненные.
+  const tasks = useLiveQuery(
+    () => db.tasks.filter((x) => x.date === today || x.deadline === today || (!x.done && !!x.date && x.date < today)).toArray()
+      .then((a) => a.sort((x, y) => Number(x.done) - Number(y.done) || (x.time ?? '99').localeCompare(y.time ?? '99'))),
+    [today],
+  ) ?? []
+  const deadlines = useLiveQuery(() => upcomingDeadlines(today), [today]) ?? []
+
+  const [taskOpen, setTaskOpen] = useState(false)
+  const [editTask, setEditTask] = useState<Task | undefined>()
+  const openTask = (task?: Task) => { setEditTask(task); setTaskOpen(true) }
+
   const builtin = t('quotes', { returnObjects: true }) as string[]
   const quote = quoteOfDay([...builtin, ...myQuotes.map((q) => q.text)])
-  const today = todayISO()
 
   return (
     <div className="screen">
       <div className="row" style={{ marginBottom: 18 }}>
-        <Logo size={40} />
+        <Logo size={42} />
         <div>
           <div style={{ fontWeight: 800, fontSize: 20 }}>{t('app.name')}</div>
           <div className="blue small" style={{ textShadow: 'var(--glow-blue)' }}>{t('app.tagline')}</div>
         </div>
         <div className="grow" />
-        <div className="muted small">{fmt(today, s.lang, 'EEEE, d MMM')}</div>
+        <div className="muted small" style={{ textAlign: 'right' }}>{fmt(today, s.lang, 'EEEE')}<br />{fmt(today, s.lang, 'd MMMM')}</div>
       </div>
 
       {/* Главный счётчик */}
@@ -52,15 +82,17 @@ export function TodayScreen() {
             <ProgressBar value={c.progress} />
           </>
         )}
-        {c.phase === 'finished' && <div className="big-num neon-text" style={{ fontSize: 34 }}>{t('today.finished')}</div>}
+        {c.phase === 'finished' && (
+          <Link to="/finale" className="big-num neon-text" style={{ fontSize: 34, display: 'block' }}>{t('today.finished')} →</Link>
+        )}
       </div>
 
-      {/* Плашки экзаменов */}
-      <div className="row" style={{ marginTop: 12 }}>
+      {/* Экзамены */}
+      <div className="row" style={{ marginTop: 12, alignItems: 'stretch' }}>
         {exams.map((e) => {
           const d = daysBetween(today, e.date)
           return (
-            <div key={e.id} className="card tight grow">
+            <Link to="/track/exams" key={e.id} className="card tight grow">
               {d > 0 && (
                 <>
                   <div className="muted small">{t('today.examIn', { exam: e.name })}</div>
@@ -70,10 +102,65 @@ export function TodayScreen() {
               )}
               {d === 0 && <div className="neon-text" style={{ fontWeight: 700 }}>{t('today.examToday', { exam: e.name })}</div>}
               {d < 0 && <div className="muted">{t('today.examPassed', { exam: e.name })}</div>}
-            </div>
+            </Link>
           )
         })}
       </div>
+
+      <NowNext />
+
+      {/* Быстрые кнопки */}
+      <div className="fab-row" style={{ marginTop: 12 }}>
+        <button className="btn" onClick={() => nav('/track/sport?add=1')}><span className="pink"><Icon name="run" /></span>{t('quick.workout')}</button>
+        <button className="btn" onClick={() => nav('/track/exams?focus=1')}><span className="pink"><Icon name="play" /></span>{t('quick.focus')}</button>
+        <button className="btn" onClick={() => openTask()}><span className="pink"><Icon name="plus" /></span>{t('quick.task')}</button>
+      </div>
+
+      {/* Привычки */}
+      <div className="spread">
+        <div className="section-title">{t('habits.today')}</div>
+        {todaysHabits.length > 0 && (
+          <span className={'small' + (doneCount === todaysHabits.length ? ' neon-text' : ' muted')} style={{ fontWeight: 700 }}>
+            {t('habits.doneOf', { done: doneCount, total: todaysHabits.length })}
+          </span>
+        )}
+      </div>
+      {todaysHabits.length ? (
+        <HabitList habits={todaysHabits} done={done} date={today} />
+      ) : (
+        <Link to="/track/habits" className="card empty" style={{ display: 'block' }}>{habits.length ? t('habits.noneToday') : t('habits.empty')}</Link>
+      )}
+      {todaysHabits.length > 0 && doneCount === todaysHabits.length && (
+        <div className="neon-text small" style={{ textAlign: 'center', marginTop: 10, fontWeight: 700 }}>🔥 {t('habits.allDone')}</div>
+      )}
+
+      {/* Задачи */}
+      <div className="spread">
+        <div className="section-title">{t('tasks.today')}</div>
+        <button className="icon-btn pink" onClick={() => openTask()} aria-label={t('tasks.add')}><Icon name="plus" size={22} /></button>
+      </div>
+      {tasks.length ? <TaskList tasks={tasks} onEdit={openTask} /> : <div className="card empty">{t('tasks.empty')}</div>}
+
+      {/* Дедлайны */}
+      <div className="section-title">{t('tasks.deadlines')}</div>
+      {deadlines.length ? (
+        <div className="list">
+          {deadlines.map((d) => {
+            const n = daysBetween(today, d.date)
+            return (
+              <div key={d.source + d.id} className="list-row">
+                <span style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, background: d.color ?? 'var(--pink)' }} />
+                <span className="grow">{d.title}</span>
+                <span className={n <= 3 ? 'pink small' : 'muted small'} style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
+                  {n === 0 ? t('common.today') : n === 1 ? t('common.tomorrow') : fmt(d.date, s.lang, 'd MMM')}
+                </span>
+              </div>
+            )
+          })}
+        </div>
+      ) : <div className="card empty">{t('tasks.noDeadlines')}</div>}
+
+      <VisionWidget />
 
       {/* Фраза дня */}
       <div className="section-title">{t('today.quoteOfDay')}</div>
@@ -81,6 +168,8 @@ export function TodayScreen() {
         <span className="pink" style={{ fontSize: 26, lineHeight: 0, verticalAlign: '-6px', marginRight: 4 }}>“</span>
         {quote}
       </div>
+
+      <TaskSheet open={taskOpen} task={editTask} onClose={() => setTaskOpen(false)} />
     </div>
   )
 }

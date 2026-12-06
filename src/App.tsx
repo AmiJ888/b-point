@@ -1,7 +1,8 @@
 /* Корень приложения: маршруты и таб-бар.
    HashRouter (#/today) — чтобы всё работало на GitHub Pages и офлайн без настройки сервера. */
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { AppProvider } from './lib/store'
+import { AppProvider, useSettings } from './lib/store'
+import { Onboarding } from './features/onboarding/Onboarding'
 import { TabBar } from './components/TabBar'
 import { TodayScreen } from './features/today/TodayScreen'
 import { TrackScreen } from './features/track/TrackScreen'
@@ -13,6 +14,16 @@ import { SettingsScreen } from './features/settings/SettingsScreen'
 export default function App() {
   return (
     <AppProvider>
+      <Main />
+    </AppProvider>
+  )
+}
+
+/** Пока онбординг не пройден — показываем его вместо приложения. */
+function Main() {
+  const s = useSettings()
+  if (!s.onboarded) return <Onboarding />
+  return (
       <HashRouter>
         <Routes>
           <Route path="/" element={<Navigate to="/today" replace />} />
@@ -21,6 +32,7 @@ export default function App() {
           <Route path="/track/:tab" element={<TrackScreen />} />
           <Route path="/calendar" element={<CalendarScreen />} />
           <Route path="/goals" element={<GoalsScreen />} />
+          <Route path="/goals/:tab" element={<GoalsScreen />} />
           <Route path="/more" element={<MoreScreen />} />
           <Route path="/more/settings" element={<SettingsScreen />} />
           <Route path="/more/reflection" element={<PlaceholderScreen titleKey="more.reflection" />} />
@@ -31,6 +43,5 @@ export default function App() {
         </Routes>
         <TabBar />
       </HashRouter>
-    </AppProvider>
   )
 }
