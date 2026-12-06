@@ -6,6 +6,7 @@ import { Header, ComingSoon } from '../../components/ui'
 import { HabitsScreen } from '../habits/HabitsScreen'
 import { FinanceScreen } from '../finance/FinanceScreen'
 import { SportScreen } from '../sport/SportScreen'
+import { ExamsScreen } from '../exams/ExamsScreen'
 
 export type TrackTab = 'sport' | 'exams' | 'projects' | 'habits' | 'finance'
 const TABS: TrackTab[] = ['sport', 'exams', 'projects', 'habits', 'finance']
@@ -34,7 +35,8 @@ export function TrackScreen() {
         {current === 'sport' && <SportScreen />}
         {current === 'habits' && <HabitsScreen />}
         {current === 'finance' && <FinanceScreen />}
-        {(current === 'exams' || current === 'projects') && <ComingSoon />}
+        {current === 'exams' && <ExamsScreen />}
+        {current === 'projects' && <ComingSoon />}
       </div>
     </div>
   )

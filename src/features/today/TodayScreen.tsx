@@ -113,7 +113,7 @@ export function TodayScreen() {
       {/* Быстрые кнопки */}
       <div className="fab-row" style={{ marginTop: 12 }}>
         <button className="btn" onClick={() => nav('/track/sport?add=1')}><span className="pink"><Icon name="run" /></span>{t('quick.workout')}</button>
-        <button className="btn" onClick={() => nav('/track/exams?focus=1')}><span className="pink"><Icon name="play" /></span>{t('quick.focus')}</button>
+        <button className="btn" onClick={() => nav('/focus')}><span className="pink"><Icon name="play" /></span>{t('quick.focus')}</button>
         <button className="btn" onClick={() => openTask()}><span className="pink"><Icon name="plus" /></span>{t('quick.task')}</button>
         <button className="btn" onClick={async () => nav(`/journal/${await todaysNoteId()}`)}><span className="pink"><Icon name="book" /></span>{t('quick.note')}</button>
       </div>

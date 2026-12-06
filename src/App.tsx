@@ -12,6 +12,8 @@ import { MoreScreen, PlaceholderScreen } from './features/more/MoreScreen'
 import { JournalScreen } from './features/journal/JournalScreen'
 import { NoteEditor } from './features/journal/NoteEditor'
 import { WeighInPrompt } from './features/sport/WeighInPrompt'
+import { FocusScreen } from './features/exams/FocusScreen'
+import { FocusPill } from './features/exams/FocusPill'
 import { SettingsScreen } from './features/settings/SettingsScreen'
 
 export default function App() {
@@ -37,6 +39,7 @@ function Main() {
           <Route path="/goals" element={<GoalsScreen />} />
           <Route path="/goals/:tab" element={<GoalsScreen />} />
           <Route path="/more" element={<MoreScreen />} />
+          <Route path="/focus" element={<FocusScreen />} />
           <Route path="/journal" element={<JournalScreen />} />
           <Route path="/journal/:id" element={<NoteEditor />} />
           <Route path="/more/settings" element={<SettingsScreen />} />
@@ -48,6 +51,7 @@ function Main() {
         </Routes>
         <TabBar />
         <WeighInPrompt />
+        <FocusPill />
       </HashRouter>
   )
 }
